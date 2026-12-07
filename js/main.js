@@ -93,6 +93,7 @@ const itemsBtn = document.getElementById("itemsBtn");
 const inventoryPanel = document.getElementById("inventoryPanel");
 const closeInventoryBtn = document.getElementById("closeInventoryBtn");
 const inventoryGrid = document.getElementById("inventoryGrid");
+const playerBaryaDisplay = document.getElementById("playerBaryaDisplay");
 
 // PLAYER MONSTER DISPLAY
 const playerMonsterName = document.getElementById("playerMonsterName");
@@ -131,6 +132,17 @@ const defeatChoices = document.getElementById("defeatChoices");
 const absorbBtn = document.getElementById("absorbBtn");
 const captureBtn = document.getElementById("captureBtn");
 const restartBtn = document.getElementById("restartBtn");
+
+// REWARD DISPLAY
+const rewardContainer = document.getElementById("rewardContainer");
+const rewardItems = document.getElementById("rewardItems");
+
+// MONSTER SHOP ELEMENTS
+const openShopBtn = document.getElementById("openShopBtn");
+const closeShopBtn = document.getElementById("closeShopBtn");
+const monsterShopPanel = document.getElementById("monsterShopPanel");
+const shopItems = document.getElementById("shopItems");
+const shopMessage = document.getElementById("shopMessage");
 
 // AUDIO
 const menuMusic = document.getElementById("menuMusic");
@@ -469,6 +481,8 @@ function renderMonsterCollection() {
 }
 
 
+
+
 // DISPLAY MONSTER DETAILS
 function showCollectionMonster(monsterId) {
 
@@ -550,6 +564,76 @@ let enemyMonster = {
 // PLAYER DATA
 let selectedCharacter = null;
 let currentStage = 1;
+
+// PLAYER CURRENCY
+let playerBarya = 0;
+
+// PLAYER INVENTORY ITEMS
+let playerInventory = [];
+
+// FOOD ITEM DATA
+const foodItems = {
+    pandesal: {
+        name: "Pandesal",
+        image: "ASSETS/items/pandesal.png",
+        heal: 10,
+        price: 15
+    },
+    shanghai: {
+        name: "Shanghai",
+        image: "ASSETS/items/shanghai.png",
+        heal: 15,
+        price: 25
+    },
+    buko: {
+        name: "Buko",
+        image: "ASSETS/items/buko.png",
+        heal: 20,
+        price: 40
+    },
+    adobo: {
+        name: "Adobo",
+        image: "ASSETS/items/adobo.png",
+        heal: 30,
+        price: 65
+    }
+};
+
+// ADD ITEM TO PLAYER INVENTORY
+function addInventoryItem(itemId, quantity = 1) {
+
+    // CHECK IF ITEM ALREADY EXISTS
+    const existingItem = playerInventory.find(
+        item => item.id === itemId
+    );
+
+    // ADОBO CAN ONLY BE OWNED ONCE
+    if (itemId === "adobo") {
+
+        if (existingItem) {
+            return false;
+        }
+
+        quantity = 1;
+    }
+
+    // ADD QUANTITY IF ITEM ALREADY EXISTS
+    if (existingItem) {
+
+        existingItem.quantity += quantity;
+
+    } else {
+
+        // ADD NEW ITEM TO NEXT AVAILABLE SLOT
+        playerInventory.push({
+            id: itemId,
+            quantity: quantity
+        });
+
+    }
+
+    return true;
+}
 
 // BATTLE VARIABLES
 let isPlayerTurn = true;
@@ -956,16 +1040,199 @@ function showMonsterInfo(monster) {
    8. INVENTORY SYSTEM
 ===================================================== */
 
-// CREATE 16 INVENTORY SLOTS
-for (let i = 0; i < 16; i++) {
 
-    const slot = document.createElement("div");
+// DISPLAY INVENTORY ITEMS
 
-    slot.classList.add("inventory-slot");
+// DISPLAY INVENTORY ITEMS
+function renderInventory() {
 
-    inventoryGrid.appendChild(slot);
+    // CLEAR INVENTORY GRID
+    inventoryGrid.innerHTML = "";
+
+    // DISPLAY ONLY OWNED ITEMS
+    playerInventory.forEach(function(inventoryItem) {
+
+        const item = foodItems[inventoryItem.id];
+
+        if (!item) return;
+
+        const slot = document.createElement("div");
+
+        slot.classList.add("inventory-slot");
+
+        slot.innerHTML = `
+            <img
+                src="${item.image}"
+                alt="${item.name}"
+                class="inventory-item-image"
+            >
+
+            <span class="inventory-item-name">
+                ${item.name}
+            </span>
+
+            <span class="inventory-item-quantity">
+                x${inventoryItem.quantity}
+            </span>
+
+            <button
+                type="button"
+                class="use-item-button"
+                data-item="${inventoryItem.id}"
+            >
+                Use
+            </button>
+        `;
+
+        inventoryGrid.appendChild(slot);
+
+    });
+
+    // FILL REMAINING SLOTS
+    for (let i = playerInventory.length; i < 16; i++) {
+
+        const emptySlot = document.createElement("div");
+
+        emptySlot.classList.add("inventory-slot");
+
+        inventoryGrid.appendChild(emptySlot);
+
+    }
 
 }
+
+
+
+// USE FOOD ITEM TO HEAL MONSTER
+function useFoodItem(itemId) {
+
+    const item = foodItems[itemId];
+
+    if (!item || !playerMonster) return;
+
+    // CHECK IF MONSTER IS ALREADY FULL HP
+    if (playerMonster.currentHp >= playerMonster.maxHp) {
+        alert("Your monster already has full HP!");
+        return;
+    }
+
+    // FIND ITEM IN INVENTORY
+    const inventoryItem = playerInventory.find(
+        inventoryItem => inventoryItem.id === itemId
+    );
+
+    if (!inventoryItem || inventoryItem.quantity <= 0) return;
+
+    // SAVE OLD HP
+    const oldHp = playerMonster.currentHp;
+
+    // HEAL MONSTER
+    playerMonster.currentHp = Math.min(
+        playerMonster.currentHp + item.heal,
+        playerMonster.maxHp
+    );
+
+    // CALCULATE ACTUAL HEALING
+    const healedAmount = playerMonster.currentHp - oldHp;
+
+    // REDUCE ITEM QUANTITY
+    inventoryItem.quantity--;
+
+    // REMOVE ITEM IF QUANTITY IS ZERO
+    if (inventoryItem.quantity <= 0) {
+        playerInventory = playerInventory.filter(
+            inventoryItem => inventoryItem.id !== itemId
+        );
+    }
+
+    // UPDATE DISPLAYS
+    updatePlayerMonsterUI();
+    updateMyMonstersUI();
+    renderInventory();
+
+    // SHOW HEALING MESSAGE
+    showBattleMessage(
+        playerMonster.name + " recovered " +
+        healedAmount + " HP!"
+    );
+
+}
+
+
+
+// RENDER MONSTER SHOP
+function renderMonsterShop() {
+
+    shopItems.innerHTML = "";
+
+    for (const itemId in foodItems) {
+
+        const item = foodItems[itemId];
+
+        const shopItem = document.createElement("div");
+        shopItem.classList.add("shop-item");
+
+        shopItem.innerHTML = `
+            <img src="${item.image}" alt="${item.name}">
+
+            <div class="shop-item-info">
+                <strong>${item.name}</strong>
+                <small>+${item.heal} HP</small>
+                <small>₱${item.price}</small>
+            </div>
+
+            <button type="button" data-item="${itemId}">
+                Buy
+            </button>
+        `;
+
+        shopItems.appendChild(shopItem);
+    }
+}
+
+// BUY ITEM FROM MONSTER SHOP
+function buyShopItem(itemId) {
+
+    const item = foodItems[itemId];
+
+    // CHECK IF ITEM EXISTS
+    if (!item) return;
+
+    // CHECK IF PLAYER ALREADY OWNS ADOBO
+    if (
+        itemId === "adobo" &&
+        playerInventory.some(inventoryItem => inventoryItem.id === "adobo")
+    ) {
+        shopMessage.textContent = "You already own Adobo!";
+        return;
+    }
+
+    // CHECK PLAYER BARYA
+    if (playerBarya < item.price) {
+        shopMessage.textContent = "Not enough pesos!";
+        return;
+    }
+
+    // ADD ITEM TO INVENTORY
+    const added = addInventoryItem(itemId, 1);
+
+    if (!added) {
+        shopMessage.textContent = "You cannot buy this item!";
+        return;
+    }
+
+    // DEDUCT BARYA
+    playerBarya -= item.price;
+
+    // UPDATE DISPLAYS
+    updateBaryaDisplay();
+    renderInventory();
+
+    // SHOW PURCHASE MESSAGE
+    shopMessage.textContent =
+        "You bought " + item.name + "!";
+}
+
 
 
 /* =====================================================
@@ -1088,8 +1355,10 @@ function saveGameToSlot(index) {
         selectedCharacter: selectedCharacter,
 
         currentStage: currentStage,
+playerBarya: playerBarya,
+playerInventory: JSON.parse(JSON.stringify(playerInventory)),
 
-        playerTeam: JSON.parse(JSON.stringify(playerTeam)),
+playerTeam: JSON.parse(JSON.stringify(playerTeam)),
         activeMonsterIndex: activeMonsterIndex,
 
         enemyMonster: JSON.parse(JSON.stringify(enemyMonster)),
@@ -1129,7 +1398,6 @@ function loadGameFromSlot(index) {
         return;
     }
 
-
     // RESTORE PLAYER DATA
     localStorage.setItem("playerName", saveData.playerName);
     localStorage.setItem("playerCharacter", saveData.selectedCharacter);
@@ -1138,6 +1406,17 @@ function loadGameFromSlot(index) {
 
     playerNameDisplay.textContent = saveData.playerName;
     playerNameInput.value = saveData.playerName;
+  
+    // RESTORE PLAYER BARYA
+playerBarya = saveData.playerBarya || 0;
+
+updateBaryaDisplay();
+
+
+// RESTORE PLAYER INVENTORY
+playerInventory = JSON.parse(
+    JSON.stringify(saveData.playerInventory || [])
+);
 
 
     // RESTORE MONSTER TEAM
@@ -1421,6 +1700,168 @@ function playMonsterAnimation(
    12. BATTLE RESULT SYSTEM
 ===================================================== */
 
+// GIVE RANDOM VICTORY REWARD
+function giveVictoryReward() {
+
+    const roll = Math.random() * 100;
+
+    let reward = {
+        type: "pesos",
+        amount: Math.floor(Math.random() * 11) + 10
+    };
+
+    // PESOS ONLY - 30%
+    if (roll < 30) {
+        playerBarya += reward.amount;
+        updateBaryaDisplay();
+        return reward;
+    }
+
+    // PAN DE SAL - 50%
+    else if (roll < 80) {
+        reward = {
+            type: "food",
+            itemId: "pandesal",
+            quantity: Math.floor(Math.random() * 2) + 1
+        };
+    }
+
+    // SHANGHAI - 10%
+    else if (roll < 90) {
+        reward = {
+            type: "food",
+            itemId: "shanghai",
+            quantity: Math.floor(Math.random() * 2) + 1
+        };
+    }
+
+    // BUKO - 8%
+    else if (roll < 98) {
+        reward = {
+            type: "food",
+            itemId: "buko",
+            quantity: Math.floor(Math.random() * 2) + 1
+        };
+    }
+
+    // ADOBO - 2%
+    else {
+        reward = {
+            type: "food",
+            itemId: "adobo",
+            quantity: 1
+        };
+    }
+
+    // ADD FOOD TO INVENTORY
+    const added = addInventoryItem(
+        reward.itemId,
+        reward.quantity
+    );
+
+    // IF ADOBO ALREADY EXISTS, GIVE PESOS INSTEAD
+    if (!added) {
+        reward = {
+            type: "pesos",
+            amount: Math.floor(Math.random() * 11) + 10
+        };
+
+        playerBarya += reward.amount;
+        updateBaryaDisplay();
+    }
+
+    return reward;
+}
+
+// UPDATE BARYA DISPLAY
+function updateBaryaDisplay() {
+
+    playerBaryaDisplay.textContent =
+        playerBarya + " pesos";
+
+}
+
+// SHOW BATTLE RESULT
+
+// GIVE RANDOM VICTORY REWARDS
+function giveVictoryReward() {
+
+    // GUARANTEED BARYA: 5-10 PESOS
+    const pesoReward = Math.floor(Math.random() * 6) + 5;
+
+    playerBarya += pesoReward;
+    updateBaryaDisplay();
+
+    const rewards = [
+        {
+            type: "pesos",
+            amount: pesoReward
+        }
+    ];
+
+    // RANDOM FOOD REWARD COUNT: 1 OR 2
+    const foodCount = Math.random() < 0.30 ? 2 : 1;
+
+    for (let i = 0; i < foodCount; i++) {
+
+        const roll = Math.random() * 100;
+
+        let itemId;
+
+        if (roll < 70) {
+            itemId = "pandesal";
+        } else if (roll < 85) {
+            itemId = "shanghai";
+        } else if (roll < 97) {
+            itemId = "buko";
+        } else {
+            itemId = "adobo";
+        }
+
+        let quantity = itemId === "adobo"
+            ? 1
+            : Math.floor(Math.random() * 2) + 1;
+
+        const added = addInventoryItem(itemId, quantity);
+
+        if (added) {
+
+            rewards.push({
+                type: "food",
+                itemId: itemId,
+                quantity: quantity
+            });
+
+        } else {
+
+            // IF ADOBO ALREADY EXISTS, GIVE BONUS PESOS
+            const bonus = Math.floor(Math.random() * 6) + 5;
+
+            playerBarya += bonus;
+            updateBaryaDisplay();
+
+            rewards.push({
+                type: "pesos",
+                amount: bonus
+            });
+
+        }
+
+    }
+
+    return rewards;
+}
+
+
+// UPDATE BARYA DISPLAY
+function updateBaryaDisplay() {
+
+    playerBaryaDisplay.textContent =
+        playerBarya + " pesos";
+
+}
+
+
 // SHOW BATTLE RESULT
 function showBattleResult(result) {
 
@@ -1428,7 +1869,7 @@ function showBattleResult(result) {
 
     victoryChoices.style.display = "none";
     defeatChoices.style.display = "none";
-
+    rewardContainer.style.display = "none";
 
     if (result === "victory") {
 
@@ -1437,10 +1878,55 @@ function showBattleResult(result) {
 
         battleResultImage.src = "ASSETS/victory.png";
 
+        // GIVE REWARDS
+        const rewards = giveVictoryReward();
+
+        // CLEAR OLD REWARDS
+        rewardItems.innerHTML = "";
+
+        // GENERATE REWARD CARDS
+        rewards.forEach(function(reward) {
+
+            let image;
+            let name;
+            let quantity;
+
+            if (reward.type === "pesos") {
+
+                image = "ASSETS/items/piso.png";
+                name = "Barya";
+                quantity = "+" + reward.amount + " pesos";
+
+            } else {
+
+                const item = foodItems[reward.itemId];
+
+                image = item.image;
+                name = item.name;
+                quantity = "x" + reward.quantity;
+
+            }
+
+            const rewardCard = document.createElement("div");
+
+            rewardCard.classList.add("reward-item");
+
+            rewardCard.innerHTML = `
+                <img src="${image}" alt="${name}">
+                <strong>${name}</strong>
+                <span>${quantity}</span>
+            `;
+
+            rewardItems.appendChild(rewardCard);
+
+        });
+
         battleResultMessage.textContent =
             "You defeated " + enemyMonster.name +
-            "! Choose your reward.";
+            "! Here are your rewards!";
 
+        // SHOW REWARDS AND CHOICES
+        rewardContainer.style.display = "flex";
         victoryChoices.style.display = "flex";
 
     } else {
@@ -1453,6 +1939,8 @@ function showBattleResult(result) {
         battleResultMessage.textContent =
             "Your monster was defeated. Your adventure will restart.";
 
+        rewardItems.innerHTML = "";
+
         recordLeaderboardResult();
 
         defeatChoices.style.display = "flex";
@@ -1460,6 +1948,9 @@ function showBattleResult(result) {
     }
 
 }
+
+
+
 
 
 /* =====================================================
@@ -1493,8 +1984,8 @@ function captureMonster() {
     discoverMonster(capturedMonster.name);
 
 
-    // KEEP TARSELA AS ACTIVE MONSTER
-    playerMonster = playerTeam[0];
+    // KEEP CURRENT ACTIVE MONSTER
+// Its current HP will remain unchanged.
 
 
     // MOVE TO NEXT STAGE
@@ -1566,8 +2057,6 @@ function absorbMonster() {
         playerMonster.maxHp += 5;
         playerMonster.attack += 2;
         playerMonster.defense += 1;
-
-        playerMonster.currentHp += 5;
 
         message += " Level Up!";
 
@@ -1996,6 +2485,13 @@ function resetAdventure() {
     ];
 
     playerMonster = playerTeam[0];
+
+// RESET PLAYER BARYA
+playerBarya = 0;
+updateBaryaDisplay();
+
+// RESET PLAYER INVENTORY
+playerInventory = [];
 
 
     // RESET ENEMY
@@ -2467,6 +2963,8 @@ itemsBtn.addEventListener("click", function() {
 
     } else {
 
+        renderInventory();
+
         inventoryPanel.style.display = "block";
 
     }
@@ -2478,6 +2976,64 @@ itemsBtn.addEventListener("click", function() {
 closeInventoryBtn.addEventListener("click", function() {
 
     inventoryPanel.style.display = "none";
+
+});
+
+// OPEN MONSTER SHOP
+openShopBtn.addEventListener("click", () => {
+
+    // Hide inventory view
+    inventoryGrid.style.display = "none";
+    openShopBtn.parentElement.style.display = "none";
+
+    // Show shop view
+    monsterShopPanel.style.display = "block";
+
+    renderMonsterShop();
+
+    shopMessage.textContent = "";
+
+});
+
+// CLOSE MONSTER SHOP
+closeShopBtn.addEventListener("click", () => {
+
+    // Hide shop view
+    monsterShopPanel.style.display = "none";
+
+    // Restore inventory view
+    inventoryGrid.style.display = "grid";
+    openShopBtn.parentElement.style.display = "block";
+
+    shopMessage.textContent = "";
+
+});
+
+
+// INVENTORY USE BUTTONS
+inventoryGrid.addEventListener("click", function(event) {
+
+    const useButton = event.target.closest(".use-item-button");
+
+    if (!useButton) return;
+
+    const itemId = useButton.dataset.item;
+
+    useFoodItem(itemId);
+
+});
+
+
+// SHOP BUY BUTTONS
+shopItems.addEventListener("click", function(event) {
+
+    const buyButton = event.target.closest("button[data-item]");
+
+    if (!buyButton) return;
+
+    const itemId = buyButton.dataset.item;
+
+    buyShopItem(itemId);
 
 });
 

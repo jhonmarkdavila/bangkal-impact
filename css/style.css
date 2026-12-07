@@ -1765,6 +1765,114 @@ body.battle-active::before {
     background: #1C8550;
 }
 
+
+/* VICTORY REWARD LAYOUT */
+
+.battle-result {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* VICTORY IMAGE */
+.battle-result > #battleResultImage {
+    width: 340px;
+    max-width: 85%;
+    height: 170px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin: 0 auto;
+}
+
+/* CENTERED MESSAGE */
+#battleResultMessage {
+    width: 100%;
+    text-align: center;
+    margin: 0 0 5px;
+}
+
+/* REWARD BOX */
+.reward-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: min(620px, 90%);
+    max-height: 260px;
+    padding: 15px;
+    box-sizing: border-box;
+
+    background: rgba(16, 28, 25, 0.96);
+    border: 2px solid #D7B979;
+    border-radius: 14px;
+    gap: 12px;
+}
+
+.reward-container h3 {
+    text-align: center;
+    margin: 0;
+}
+
+/* REWARD CARDS IN ONE ROW */
+.reward-items {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    width: 100%;
+}
+
+/* INDIVIDUAL REWARD CARD */
+.reward-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    width: 135px;
+    min-height: 130px;
+    padding: 10px;
+    box-sizing: border-box;
+
+    background: rgba(38, 59, 50, 0.95);
+    border: 1px solid #627D60;
+    border-radius: 10px;
+    text-align: center;
+    gap: 5px;
+}
+
+/* REWARD IMAGE SIZE */
+.reward-item img {
+    width: 75px;
+    height: 75px;
+    max-width: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.reward-item strong,
+.reward-item span {
+    font-size: 13px;
+}
+
+/* ABSORB AND CAPTURE BUTTONS */
+.victory-choices {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 5px;
+}
+
+
 /* HIDE DEFEATED ENEMY */
 
 .game-screen.victory-state .enemy-placeholder,
@@ -2097,6 +2205,428 @@ body.battle-active::before {
     justify-content: center;
     align-items: center;
 }
+
+/* BARYA DISPLAY */
+
+.barya-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 16px;
+    margin: 12px 0;
+
+    background: rgba(215, 185, 121, 0.12);
+    border: 1px solid #D7B979;
+    border-radius: 10px;
+}
+
+.barya-display img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.barya-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.barya-info span {
+    color: #D7B979;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.barya-info strong {
+    color: white;
+    font-size: 18px;
+}
+
+
+/* INVENTORY SPACING */
+
+.inventory-panel {
+    width: 360px;
+    max-width: calc(100vw - 40px);
+    max-height: 75vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 12px !important;
+    row-gap: 12px !important;
+    width: 100%;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.inventory-slot {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 125px;
+    aspect-ratio: auto;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+    padding: 8px 5px;
+
+    background: rgba(38, 59, 50, 0.95);
+    border: 1px solid #627D60;
+    border-radius: 10px;
+
+    box-sizing: border-box;
+}
+
+.inventory-slot .inventory-item-image {
+    width: 48px;
+    height: 48px;
+    max-width: 80%;
+    max-height: 55%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.inventory-slot .inventory-item-name {
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.inventory-slot .inventory-item-quantity {
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* =========================================
+   MONSTER SHOP
+========================================= */
+
+.shop-button-container {
+    margin-top: 15px;
+    text-align: center;
+}
+
+#openShopBtn {
+    width: 100%;
+    padding: 11px;
+    background: #14673b;
+    color: #fff;
+    border: 2px solid #D7B979;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.monster-shop-panel {
+    margin-top: 15px;
+    padding: 15px;
+    background: #101C19;
+    border: 2px solid #D7B979;
+    border-radius: 10px;
+}
+
+.shop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.shop-header h3 {
+    margin: 0;
+    color: #D7B979;
+}
+
+#closeShopBtn {
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.monster-shop-panel > p {
+    color: #ddd;
+    font-size: 12px;
+}
+
+.shop-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.shop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(38, 59, 50, 0.95);
+    border: 1px solid #627D60;
+    border-radius: 8px;
+}
+
+.shop-item img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.shop-item-info {
+    flex: 1;
+    color: white;
+}
+
+.shop-item-info strong {
+    display: block;
+}
+
+.shop-item-info small {
+    color: #D7B979;
+}
+
+.shop-item button {
+    padding: 7px 10px;
+    background: #D7B979;
+    color: #101C19;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#shopMessage {
+    text-align: center;
+    color: #D7B979;
+    font-weight: bold;
+}
+
+/* SHOP HEADER */
+.shop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.shop-header h3 {
+    flex: 1;
+    margin: 0;
+    white-space: nowrap;
+    text-align: left;
+}
+
+/* CLOSE BUTTON */
+#closeShopBtn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+
+/* SHOP ITEM ALIGNMENT */
+.shop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.shop-item-info {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.shop-item-info small {
+    display: block;
+    white-space: nowrap;
+}
+
+/* BUY BUTTONS */
+.shop-item button {
+    width: 170px;
+    min-width: 170px;
+    max-width: 45%;
+    flex: 0 0 170px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* =========================================
+   MONSTER SHOP - FINAL LAYOUT FIX
+========================================= */
+
+/* SHOP ITEM CARD */
+.shop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* FOOD IMAGE */
+.shop-item img {
+    width: 45px;
+    height: 45px;
+    flex: 0 0 45px;
+    object-fit: contain;
+}
+
+/* FOOD DETAILS */
+.shop-item-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+}
+
+.shop-item-info strong {
+    display: block;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.shop-item-info small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* BUY BUTTON */
+.shop-item button {
+    width: 76px;
+    min-width: 76px;
+    max-width: 76px;
+    flex: 0 0 76px;
+
+    padding: 9px 4px;
+    margin: 0;
+
+    box-sizing: border-box;
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   INVENTORY FOOD ITEM - FINAL FIX
+========================================= */
+
+/* INVENTORY SLOT */
+.inventory-slot {
+    padding: 8px 5px;
+    gap: 5px;
+    overflow: visible;
+}
+
+/* FOOD IMAGE */
+.inventory-slot .inventory-item-image {
+    display: block;
+    width: 52px;
+    height: 52px;
+    max-width: 85%;
+    max-height: none;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* FOOD NAME */
+.inventory-slot .inventory-item-name {
+    color: #F1E6C8;
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+/* FOOD QUANTITY */
+.inventory-slot .inventory-item-quantity {
+    color: #D7B979;
+    font-size: 11px;
+}
+
+/* USE BUTTON */
+.inventory-slot .use-item-button {
+    display: block;
+    width: 85%;
+    min-width: 0;
+    padding: 7px 4px;
+    margin: 3px 0 0;
+
+    background: #D7B979;
+    color: #101C19;
+    border: none;
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* SHOP INSTRUCTIONS DESIGN */
+
+.monster-shop-panel > p {
+    margin: 12px 0 14px;
+    padding: 10px;
+
+    background: rgba(215, 185, 121, 0.10);
+    border-left: 3px solid #D7B979;
+    border-radius: 6px;
+
+    color: #F1E6C8;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* SMALL SCREEN ADJUSTMENTS */
+
+@media (max-width: 400px) {
+
+    .shop-item {
+        gap: 7px;
+        padding: 8px;
+    }
+
+    .shop-item img {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+    }
+
+    .shop-item-info strong {
+        font-size: 13px;
+    }
+
+    .shop-item-info small {
+        font-size: 11px;
+    }
+
+    .shop-item button {
+        width: 65px;
+        min-width: 65px;
+        max-width: 65px;
+        flex-basis: 65px;
+        font-size: 12px;
+        padding: 8px 3px;
+    }
+}
+
 
 
 /* ==================================================
